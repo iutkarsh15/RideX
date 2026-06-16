@@ -8,7 +8,7 @@ The project includes a modern mobile-first interface with splash screen, authent
 
 - Modern responsive UI
 - Splash screen with loading animation
-- Phone number login UI
+- Phone number login UI 
 - Google and Email login button UI
 - Guest login option
 - Interactive map using Leaflet.js
