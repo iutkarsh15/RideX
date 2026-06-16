@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RideX - Premium Ride Comparison</title>
+    
+    <!-- Google Fonts: Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Remix Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app-container">
+        
+        <!-- Splash Screen -->
+        <section id="splash-screen" class="view active">
+            <div class="splash-content">
+                <div class="logo-container">
+                    <div class="logo-icon"><i class="ri-steering-fill"></i></div>
+                    <h1 class="logo-text">RideX</h1>
+                </div>
+                <div class="loading-bar"><div class="loading-progress"></div></div>
+            </div>
+        </section>
+
+        <!-- Auth Screen -->
+        <section id="auth-screen" class="view hidden">
+            <div class="auth-background"></div>
+            <div class="auth-content">
+                <div class="auth-header">
+                    <h2>Welcome to RideX</h2>
+                    <p>Compare fares, ride smarter.</p>
+                </div>
+                <div class="glass-card auth-card">
+                    <div class="input-group">
+                        <label>Phone Number</label>
+                        <div class="phone-input">
+                            <span class="country-code">+91</span>
+                            <input type="tel" id="phone-input" placeholder="Enter your number">
+                        </div>
+                    </div>
+                    <button class="primary-btn" onclick="app.requestOTP()">Continue <i class="ri-arrow-right-line"></i></button>
+                    
+                    <div class="divider"><span>OR</span></div>
+                    
+                    <button class="secondary-btn"><i class="ri-google-fill"></i> Continue with Google</button>
+                    <button class="secondary-btn"><i class="ri-mail-line"></i> Continue with Email</button>
+                    <button class="text-btn" onclick="app.skipAuth()">Skip for now</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Home Screen -->
+        <section id="home-screen" class="view hidden">
+            <div id="map"></div>
+            <div class="map-overlay-top">
+                <div class="profile-pill" onclick="app.navigate('profile-screen')">
+                    <div class="avatar"><i class="ri-user-fill"></i></div>
+                </div>
+            </div>
+            
+            <div class="search-panel glass-panel bottom-sheet-open">
+                <div class="drag-handle"></div>
+                <h2 class="greeting">Where to?</h2>
+                
+                <div class="location-inputs">
+                    <div class="location-timeline">
+                        <div class="dot pickup"></div>
+                        <div class="line"></div>
+                        <div class="dot dropoff"></div>
+                    </div>
+                    <div class="inputs">
+                        <div class="input-wrapper">
+                            <input type="text" id="pickup-input" value="Current Location" readonly>
+                        </div>
+                        <div class="input-wrapper dropoff-wrapper">
+                            <input type="text" id="dropoff-input" placeholder="Search destination">
+                            <button class="swap-btn"><i class="ri-arrow-up-down-line"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-places">
+                    <div class="place-item" onclick="app.showComparison()">
+                        <div class="place-icon"><i class="ri-briefcase-4-fill"></i></div>
+                        <div class="place-details">
+                            <h4>Work</h4>
+                            <p>Cyber City, Gurugram</p>
+                        </div>
+                    </div>
+                    <div class="place-item" onclick="app.showComparison()">
+                        <div class="place-icon"><i class="ri-plane-fill"></i></div>
+                        <div class="place-details">
+                            <h4>IGI Airport</h4>
+                            <p>Terminal 3, New Delhi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="primary-btn compare-btn" onclick="app.showComparison()">Compare Rides</button>
+            </div>
+        </section>
+
+        <!-- Comparison Screen -->
+        <section id="compare-screen" class="view hidden">
+            <div id="map-compare"></div>
+            <div class="map-overlay-top">
+                <button class="icon-btn back-btn" onclick="app.navigate('home-screen')"><i class="ri-arrow-left-line"></i></button>
+                <div class="route-summary">
+                    <p>Current Location → IGI Airport</p>
+                </div>
+            </div>
+
+            <div class="comparison-panel glass-panel">
+                <div class="drag-handle"></div>
+                <div class="comparison-header">
+                    <h3>Available Rides</h3>
+                    <div class="filter-pills">
+                        <span class="pill active">All</span>
+                        <span class="pill">Cheapest</span>
+                        <span class="pill">Fastest</span>
+                    </div>
+                </div>
+
+                <div class="rides-list" id="rides-container">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Profile Screen -->
+        <section id="profile-screen" class="view hidden">
+            <div class="profile-header">
+                <button class="icon-btn back-btn" onclick="app.navigate('home-screen')"><i class="ri-arrow-left-line"></i></button>
+                <h2>Profile</h2>
+            </div>
+            <div class="profile-content">
+                <div class="user-card glass-card">
+                    <div class="avatar-large"><i class="ri-user-fill"></i></div>
+                    <div class="user-info">
+                        <h3>Guest User</h3>
+                        <p>+91 ••••••••••</p>
+                    </div>
+                </div>
+                
+                <div class="menu-list">
+                    <div class="menu-item glass-card">
+                        <i class="ri-bookmark-fill"></i>
+                        <span>Saved Places</span>
+                        <i class="ri-arrow-right-s-line end-icon"></i>
+                    </div>
+                    <div class="menu-item glass-card">
+                        <i class="ri-history-line"></i>
+                        <span>Ride History</span>
+                        <i class="ri-arrow-right-s-line end-icon"></i>
+                    </div>
+                    <div class="menu-item glass-card">
+                        <i class="ri-settings-4-line"></i>
+                        <span>Settings</span>
+                        <i class="ri-arrow-right-s-line end-icon"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Navigation -->
+        <nav id="bottom-nav" class="hidden">
+            <div class="nav-item active" onclick="app.navigate('home-screen')">
+                <i class="ri-compass-3-fill"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item">
+                <i class="ri-bookmark-fill"></i>
+                <span>Saved</span>
+            </div>
+            <div class="nav-item">
+                <i class="ri-notification-3-fill"></i>
+                <span>Alerts</span>
+            </div>
+            <div class="nav-item" onclick="app.navigate('profile-screen')">
+                <i class="ri-user-smile-fill"></i>
+                <span>Profile</span>
+            </div>
+        </nav>
+
+        <!-- Bottom Sheet Modal (Ride Details) -->
+        <div id="ride-modal-overlay" class="modal-overlay hidden" onclick="app.closeModal()"></div>
+        <div id="ride-modal" class="bottom-sheet hidden">
+            <div class="drag-handle"></div>
+            <div id="modal-content">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>
